@@ -1,1 +1,279 @@
-echo "<h1>Hello World</h1>" > index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Peter's Checklist to Join Mama Ngina University – BSc Computer Science</title>
+  <style>
+    :root{
+      --bg:#0f172a;           /* slate-900 */
+      --card:#111827;         /* gray-900 */
+      --muted:#1f2937;        /* gray-800 */
+      --text:#e5e7eb;         /* gray-200 */
+      --sub:#9ca3af;          /* gray-400 */
+      --accent:#22c55e;       /* green-500 */
+      --accent-weak:#14532d;  /* green-950 */
+      --warn:#ef4444;         /* red-500 */
+      --ring:#334155;         /* slate-700 */
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 10% -10%, #111827 0%, #0b1220 50%, var(--bg) 100%);
+      color:var(--text);
+    }
+    .wrap{max-width:1050px;margin:32px auto;padding:24px}
+    header{
+      display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px
+    }
+    .title{
+      display:flex;flex-direction:column;gap:6px
+    }
+    h1{margin:0;font-size:clamp(1.4rem,2.5vw,2rem)}
+    .subtitle{color:var(--sub);font-size:0.95rem}
+
+    .controls{
+      display:flex;flex-wrap:wrap;gap:10px;align-items:center
+    }
+    input[type="search"]{
+      background:var(--card);border:1px solid var(--ring);color:var(--text);
+      padding:10px 12px;border-radius:12px;min-width:260px;outline:none
+    }
+    input[type="search"]:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(34,197,94,.15)}
+    .btn{border:1px solid var(--ring);background:var(--muted);color:var(--text);padding:10px 12px;border-radius:12px;cursor:pointer}
+    .btn:hover{filter:brightness(1.15)}
+    .btn.accent{border-color:transparent;background:linear-gradient(135deg,#22c55e,#16a34a)}
+    .btn.warn{background:linear-gradient(135deg,#ef4444,#b91c1c);border-color:transparent}
+
+    .board{
+      display:grid;grid-template-columns: 1fr; gap:14px; margin-top:14px
+    }
+
+    .progress{
+      background: var(--card); border:1px solid var(--ring); padding:16px; border-radius:16px;
+      display:flex; align-items:center; gap:16px; flex-wrap:wrap
+    }
+    .bar{height:12px;border-radius:999px;background:#0b1220;border:1px solid var(--ring);overflow:hidden;flex:1;min-width:220px}
+    .bar > div{height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#3b82f6);transition:width .25s ease}
+    .stat{min-width:180px}
+    .stat b{font-size:1.1rem}
+
+    details.section{
+      background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.00));
+      border:1px solid var(--ring); border-radius:16px; overflow:hidden
+    }
+    details.section[open] summary{border-bottom:1px solid var(--ring)}
+    summary{
+      list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px;
+      background:var(--card); padding:14px 16px; font-weight:600
+    }
+    summary::-webkit-details-marker{display:none}
+    .section-actions{display:flex; gap:8px; flex-wrap:wrap}
+    .list{padding:12px 16px; display:grid; grid-template-columns: 1fr;}
+
+    .item{display:flex; align-items:flex-start; gap:12px; padding:10px 6px; border-bottom:1px dashed rgba(148,163,184,.18)}
+    .item:last-child{border-bottom:none}
+    .item input{width:20px;height:20px; accent-color: #22c55e}
+    .item label{line-height:1.35}
+    .kicker{display:inline-flex;gap:8px;align-items:center;color:var(--sub);font-size:.9rem}
+    .tag{padding:2px 8px; border:1px solid var(--ring); border-radius:999px; font-size:.8rem}
+
+    .footer{color:var(--sub); text-align:center; margin:22px 0}
+
+    /* Print styles */
+    @media print{
+      body{background:white;color:black}
+      .controls, .progress, .footer{display:none}
+      details.section{border:1px solid #cbd5e1}
+      summary{background:#f8fafc;color:#0f172a}
+      .item input{transform: scale(1.2)}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Peter's Checklist to Join <span style="white-space:nowrap">Mama Ngina University</span></h1>
+        <div class="subtitle">Programme: <b>BSc Computer Science</b> • Tick items as you complete them. Your progress is saved automatically on this device.</div>
+      </div>
+      <div class="controls">
+        <input id="search" type="search" placeholder="Search items… (e.g., passport, sheets, calculator)" aria-label="Search checklist" />
+        <button class="btn" id="expandAll" title="Open all sections">Expand all</button>
+        <button class="btn" id="collapseAll" title="Close all sections">Collapse all</button>
+        <button class="btn warn" id="clearProgress" title="Uncheck everything">Clear all</button>
+        <button class="btn accent" onclick="window.print()" title="Print or save as PDF">Print</button>
+      </div>
+    </header>
+
+    <section class="board">
+      <div class="progress" role="status" aria-live="polite">
+        <div class="stat">
+          <div class="kicker"><span class="tag">Progress</span><span id="countText">0 / 0</span></div>
+          <b id="percent">0%</b>
+        </div>
+        <div class="bar" aria-hidden="true"><div id="barFill"></div></div>
+      </div>
+
+      <!-- Part 1: Important Documents & Academics -->
+      <details class="section" open>
+        <summary>
+          <span>Part 1: Important Documents & Academics</span>
+          <span class="section-actions">
+            <button class="btn" data-action="check-section">Check all</button>
+            <button class="btn" data-action="uncheck-section">Uncheck all</button>
+          </span>
+        </summary>
+        <div class="list">
+          <div class="item"><input id="admission-letter" type="checkbox"><label for="admission-letter">Admission Letter & Joining Instructions</label></div>
+          <div class="item"><input id="kcse-certificate" type="checkbox"><label for="kcse-certificate">Original KCSE Certificate / Result Slip</label></div>
+          <div class="item"><input id="school-leaving" type="checkbox"><label for="school-leaving">School Leaving Certificate</label></div>
+          <div class="item"><input id="national-id" type="checkbox"><label for="national-id">National ID or Birth Certificate</label></div>
+          <div class="item"><input id="passport-photos" type="checkbox"><label for="passport-photos">Passport photos (at least 4)</label></div>
+          <div class="item"><input id="fee-receipts" type="checkbox"><label for="fee-receipts">University fee payment receipts</label></div>
+          <div class="item"><input id="medical-forms" type="checkbox"><label for="medical-forms">Duly filled medical forms</label></div>
+
+          <div class="item"><input id="laptop" type="checkbox"><label for="laptop">Laptop or tablet (with charger)</label></div>
+          <div class="item"><input id="stationery" type="checkbox"><label for="stationery">Pens, pencils, highlighters, erasers</label></div>
+          <div class="item"><input id="notebooks" type="checkbox"><label for="notebooks">Notebooks & foolscaps</label></div>
+          <div class="item"><input id="calculator" type="checkbox"><label for="calculator">Scientific calculator (if required for your course)</label></div>
+          <div class="item"><input id="textbooks" type="checkbox"><label for="textbooks">Textbooks (check your university’s booklist)</label></div>
+        </div>
+      </details>
+
+      <!-- Part 2: Hostel & Living Essentials -->
+      <details class="section" open>
+        <summary>
+          <span>Part 2: Hostel & Living Essentials</span>
+          <span class="section-actions">
+            <button class="btn" data-action="check-section">Check all</button>
+            <button class="btn" data-action="uncheck-section">Uncheck all</button>
+          </span>
+        </summary>
+        <div class="list">
+          <!-- Bedding -->
+          <div class="item"><input id="mattress-protector" type="checkbox"><label for="mattress-protector">Mattress protector</label></div>
+          <div class="item"><input id="bed-sheets" type="checkbox"><label for="bed-sheets">Bed sheets (at least 2 sets)</label></div>
+          <div class="item"><input id="pillow" type="checkbox"><label for="pillow">Pillow & pillowcases</label></div>
+          <div class="item"><input id="duvet" type="checkbox"><label for="duvet">Duvet or blanket</label></div>
+
+          <!-- Toiletries & Hygiene -->
+          <div class="item"><input id="towels" type="checkbox"><label for="towels">Bath towels</label></div>
+          <div class="item"><input id="soap" type="checkbox"><label for="soap">Soap, shampoo, conditioner</label></div>
+          <div class="item"><input id="toothbrush" type="checkbox"><label for="toothbrush">Toothbrush & toothpaste</label></div>
+          <div class="item"><input id="deodorant" type="checkbox"><label for="deodorant">Deodorant</label></div>
+          <div class="item"><input id="shower-caddy" type="checkbox"><label for="shower-caddy">Shower caddy/bag (for communal showers)</label></div>
+          <div class="item"><input id="toilet-paper" type="checkbox"><label for="toilet-paper">Toilet paper</label></div>
+
+          <!-- Laundry & Cleaning -->
+          <div class="item"><input id="detergent" type="checkbox"><label for="detergent">Laundry detergent</label></div>
+          <div class="item"><input id="laundry-basket" type="checkbox"><label for="laundry-basket">Laundry basket</label></div>
+          <div class="item"><input id="hangers" type="checkbox"><label for="hangers">Clothes hangers</label></div>
+          <div class="item"><input id="broom" type="checkbox"><label for="broom">Small broom, dustpan, and hand brush</label></div>
+
+          <!-- Miscellaneous -->
+          <div class="item"><input id="padlock" type="checkbox"><label for="padlock">Padlock for locker/door</label></div>
+          <div class="item"><input id="extension-cable" type="checkbox"><label for="extension-cable">Extension cable or power strip</label></div>
+          <div class="item"><input id="first-aid" type="checkbox"><label for="first-aid">Basic first-aid kit (painkillers, plasters, antiseptic)</label></div>
+          <div class="item"><input id="water-bottle" type="checkbox"><label for="water-bottle">Reusable water bottle</label></div>
+
+          <!-- Kitchen & Food -->
+          <div class="item"><input id="plate" type="checkbox"><label for="plate">Plate, bowl, mug, glass</label></div>
+          <div class="item"><input id="cutlery" type="checkbox"><label for="cutlery">Cutlery (fork, spoon, knife)</label></div>
+          <div class="item"><input id="snacks" type="checkbox"><label for="snacks">Snacks & non-perishable food items (for late-night study sessions)</label></div>
+        </div>
+      </details>
+    </section>
+
+    <div class="footer">Tip: Use the search box to quickly find an item. Your progress auto-saves in your browser (local only).</div>
+  </div>
+
+  <script>
+    (function(){
+      const STORAGE_KEY = 'peter-mama-ngina-checklist-v1';
+      const checks = Array.from(document.querySelectorAll('input[type="checkbox"]'));
+      const search = document.getElementById('search');
+      const countText = document.getElementById('countText');
+      const percent = document.getElementById('percent');
+      const barFill = document.getElementById('barFill');
+      const clearBtn = document.getElementById('clearProgress');
+      const expandAll = document.getElementById('expandAll');
+      const collapseAll = document.getElementById('collapseAll');
+
+      // Restore saved state
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      checks.forEach(cb => {
+        cb.checked = !!saved[cb.id];
+        cb.addEventListener('change', onChange);
+      });
+
+      function onChange(){
+        save();
+        updateProgress();
+      }
+      function save(){
+        const state = {};
+        checks.forEach(cb => state[cb.id] = cb.checked);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+      function updateProgress(){
+        const total = checks.length;
+        const done = checks.filter(c=>c.checked).length;
+        const pct = total ? Math.round((done/total)*100) : 0;
+        countText.textContent = `${done} / ${total}`;
+        percent.textContent = `${pct}%`;
+        barFill.style.width = pct + '%';
+      }
+      updateProgress();
+
+      // Search filter
+      search.addEventListener('input', () => {
+        const q = search.value.trim().toLowerCase();
+        document.querySelectorAll('.item').forEach(row => {
+          const t = row.textContent.toLowerCase();
+          row.style.display = t.includes(q) ? 'flex' : 'none';
+        });
+      });
+
+      // Section-level actions
+      document.querySelectorAll('details.section').forEach(section => {
+        section.addEventListener('click', (e) => {
+          const btn = e.target.closest('button');
+          if(!btn) return;
+          const action = btn.getAttribute('data-action');
+          const inputs = Array.from(section.querySelectorAll('input[type="checkbox"]'));
+          if(action === 'check-section') inputs.forEach(i=> i.checked = true);
+          if(action === 'uncheck-section') inputs.forEach(i=> i.checked = false);
+          save(); updateProgress();
+          e.preventDefault(); e.stopPropagation();
+        });
+      });
+
+      // Expand/Collapse all
+      expandAll.addEventListener('click', ()=>{
+        document.querySelectorAll('details.section').forEach(d=> d.open = true);
+      });
+      collapseAll.addEventListener('click', ()=>{
+        document.querySelectorAll('details.section').forEach(d=> d.open = false);
+      });
+
+      // Clear all progress
+      clearBtn.addEventListener('click', ()=>{
+        if(confirm('Clear all ticks and reset progress?')){
+          checks.forEach(c=> c.checked = false);
+          save(); updateProgress();
+        }
+      });
+
+      // Keyboard UX: Enter on focused summary toggles
+      document.querySelectorAll('summary').forEach(s => {
+        s.setAttribute('tabindex','0');
+        s.addEventListener('keydown', e => {
+          if(e.key==='Enter' || e.key===' '){ e.preventDefault(); s.click(); }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
